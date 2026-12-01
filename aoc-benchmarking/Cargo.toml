@@ -8,8 +8,12 @@ description = "Wrapper for having benchmarks in a single place."
 name = "bench_main"
 harness = false
 
+[target.'cfg(target_env = "musl")'.dependencies]
+mimalloc = "0.1.48"
+
 [dev-dependencies]
-criterion = "0.5.1"
+criterion = { version = "0.5.1", features = ["csv_output"] }
 
 [dependencies]
 aoc-plumbing = { path = "../aoc-plumbing" }
+dusty-shed = { path = "../day-001-dusty-shed" }

@@ -8,7 +8,7 @@ description = "{{project-name|title_case|downcase}}"
 
 [dependencies]
 aoc-plumbing = { path = "../aoc-plumbing" }
-aod-std = { workspace = true )
+aoc-std = { workspace = true }
 anyhow = { workspace = true }
 # itertools = { workspace = true }
 nom = { workspace = true }

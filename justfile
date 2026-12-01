@@ -26,4 +26,3 @@ build-cli:
 
 build-cli-ci:
     RUSTFLAGS="-C target-cpu=native" cargo build -p aoc-cli --features lite --profile release-ci --target=x86_64-unknown-linux-musl
-
