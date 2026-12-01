@@ -1,0 +1,28 @@
+use std::env;
+
+// import_marker
+
+macro_rules! generate_cli {
+    ($(($name:ident, $day:literal)),* $(,)?) => {
+        pub fn run() -> anyhow::Result<()> {
+            let day: u8 = env::var("AOC_DAY")?.parse()?;
+            let input_file = env::var("AOC_INPUT")?;
+            let input = std::fs::read_to_string(&input_file)?;
+            match day {
+                $(
+                $day => {
+                    let sln = $name::solve(&input)?;
+                    println!(r#"{{"part_one": {}, "part_two": {}}}"#, sln.part_one, sln.part_two);
+                },
+                )*
+                _ => { println!("\"not implemented\""); }
+            }
+
+            Ok(())
+        }
+    }
+}
+
+generate_cli! {
+    // command_marker
+}
