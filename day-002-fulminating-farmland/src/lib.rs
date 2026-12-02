@@ -47,7 +47,7 @@ impl FromStr for FulminatingFarmland {
             cur = next;
         }
 
-        // the best jump is always going to be to amother of our current
+        // the best jump is always going to be to another of our current
         // position (starting on `r'), then to the furthest char from us.
         let mut cur = 0_u8;
         let mut pos = 5_u8;
