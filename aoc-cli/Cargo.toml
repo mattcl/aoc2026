@@ -1,6 +1,6 @@
 [package]
 name = "aoc-cli"
-version = "0.1.0"
+version = "0.2.0"
 authors = ["Matt Chun-Lum <matt@questionable.engineering>"]
 edition = "2024"
 description = "A command line interface for executing Advent of Code solutions."
@@ -24,3 +24,4 @@ clap_complete = "4"
 serde = { workspace = true }
 serde_json = { workspace = true }
 dusty-shed = { path = "../day-001-dusty-shed" }
+fulminating-farmland = { path = "../day-002-fulminating-farmland" }

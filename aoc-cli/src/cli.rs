@@ -8,6 +8,7 @@ use aoc_plumbing::Problem;
 use clap::{Args, CommandFactory, Parser, Subcommand};
 use clap_complete::{generate, shells::Zsh};
 use dusty_shed::DustyShed;
+use fulminating_farmland::FulminatingFarmland;
 // import_marker
 
 // I'm not proud
@@ -166,5 +167,6 @@ impl GenerateCompletions {
 
 generate_cli! {
     (DustyShed, 1),
+    (FulminatingFarmland, 2),
     // command_marker
 }

@@ -80,18 +80,20 @@ dependencies = [
  "aoc-plumbing",
  "criterion",
  "dusty-shed",
+ "fulminating-farmland",
  "mimalloc",
 ]
 
 [[package]]
 name = "aoc-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "aoc-plumbing",
  "clap",
  "clap_complete",
  "dusty-shed",
+ "fulminating-farmland",
  "mimalloc",
  "serde",
  "serde_json",
@@ -454,6 +456,18 @@ name = "find-msvc-tools"
 version = "0.1.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3e44f110d1777dc6559a51e7d45083945ded4f1bf3305494350f693b6d20b9c8"
+
+[[package]]
+name = "fulminating-farmland"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "aoc-plumbing",
+ "aoc-std",
+ "nom",
+ "rustc-hash",
+ "serde",
+]
 
 [[package]]
 name = "futures-core"

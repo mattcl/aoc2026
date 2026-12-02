@@ -2,6 +2,7 @@ use criterion::criterion_main;
 
 use aoc_benchmarking::aoc_benches;
 use dusty_shed::DustyShed;
+use fulminating_farmland::FulminatingFarmland;
 // import_marker
 
 criterion_main! {
@@ -14,6 +15,12 @@ aoc_benches! {
         day_001,
         "../day-001-dusty-shed/input.txt",
         DustyShed,
+        "Combined"
+    ),
+    (
+        day_002,
+        "../day-002-fulminating-farmland/input.txt",
+        FulminatingFarmland,
         "Combined"
     ),
     // bench_marker

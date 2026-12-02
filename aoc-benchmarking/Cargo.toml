@@ -17,3 +17,4 @@ criterion = { version = "0.5.1", features = ["csv_output"] }
 [dependencies]
 aoc-plumbing = { path = "../aoc-plumbing" }
 dusty-shed = { path = "../day-001-dusty-shed" }
+fulminating-farmland = { path = "../day-002-fulminating-farmland" }
