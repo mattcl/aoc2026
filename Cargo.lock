@@ -87,7 +87,7 @@ dependencies = [
 
 [[package]]
 name = "aoc-cli"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "anyhow",
  "aoc-plumbing",
@@ -103,9 +103,9 @@ dependencies = [
 
 [[package]]
 name = "aoc-collections"
-version = "0.4.12"
+version = "0.4.15"
 source = "registry+https://gitea.hl.ancalagon.black/matt/_cargo-index.git"
-checksum = "343eeb0bb4ba98f0a801bc60492bb6993bbb7ed5647b1e58c6044e9fde45b6fb"
+checksum = "ff23eedae5a52067d45553d1c01d3d9243a9355d645fdee779288d124fb40c69"
 dependencies = [
  "aoc-conversions",
  "aoc-directions",

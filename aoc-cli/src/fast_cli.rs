@@ -2,8 +2,8 @@ use std::env;
 
 use aoc_plumbing::Problem;
 use dusty_shed::DustyShed;
-use fulminating_farmland::FulminatingFarmland;
 use foggy_forest::FoggyForest;
+use fulminating_farmland::FulminatingFarmland;
 // import_marker
 
 macro_rules! generate_cli {

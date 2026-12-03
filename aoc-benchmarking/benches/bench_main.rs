@@ -2,8 +2,8 @@ use criterion::criterion_main;
 
 use aoc_benchmarking::aoc_benches;
 use dusty_shed::DustyShed;
-use fulminating_farmland::FulminatingFarmland;
 use foggy_forest::FoggyForest;
+use fulminating_farmland::FulminatingFarmland;
 // import_marker
 
 criterion_main! {

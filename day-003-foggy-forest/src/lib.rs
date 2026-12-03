@@ -15,25 +15,38 @@ impl FromStr for FoggyForest {
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         let mut row_grid = vec![BitSet192::default(); 141];
-        let mut col_grid = vec![BitSet192::default(); 141];
+        let mut coords: Vec<Point2D<u8>> = Vec::default();
         let mut max_row = 0;
 
         for (r, line) in s.trim().lines().enumerate() {
             for (c, ch) in line.chars().enumerate() {
                 if ch == '#' {
                     row_grid[r].insert(c);
-                    col_grid[c].insert(r);
+                    // this is probably more trouble than it's worth, but the
+                    // far edge points can't have associated squares that we
+                    // didn't already find
+                    if r < 140 && c < 140 {
+                        coords.push((c as u8, r as u8).into());
+                    }
                 }
             }
             max_row = r;
         }
 
         // brute force, lol
-        let Point2D { x: p1, y: p2 } = row_grid.par_iter().enumerate().map(|(r_idx, row)| {
-            let mut p1 = 0_usize;
-            let mut p2 = 0_usize;
-            for cur in row.iter() {
-                // for every dy, we need an equal dx _behind_ us
+        // iterating over a fixed list of points worked out 6% better for some
+        // reason, compared to using iter on the bitsets (which only yields set
+        // bits via next_beyond(..)). This is probably because it more
+        // efficiently parallelizes denser rows
+        let Point2D { x: p1, y: p2 } = coords
+            .par_iter()
+            .map(|coord| {
+                let r_idx = coord.y as usize;
+                let cur = coord.x as usize;
+                let mut p1 = 0_usize;
+                let mut p2 = 0_usize;
+                // for every dy, we need an equal dx _behind_ us.
+                // we only need to check "right" and "down"
                 for dy in 0..=cur {
                     let cur_row = r_idx + dy;
 
@@ -50,7 +63,9 @@ impl FromStr for FoggyForest {
 
                         // c3 = next - dy, r3 = cur_row + dx
                         // c4 = cur - dy, r4 = row + dx
-                        if col_grid[next - dy].contains(cur_row + dx) && col_grid[cur - dy].contains(r_idx + dx) {
+                        if row_grid[cur_row + dx].contains(next - dy)
+                            && row_grid[r_idx + dx].contains(cur - dy)
+                        {
                             if dy == 0 {
                                 p1 += 1;
                             }
@@ -58,10 +73,10 @@ impl FromStr for FoggyForest {
                         }
                     }
                 }
-            }
 
-            Point2D::new(p1, p2)
-        }).sum();
+                Point2D::new(p1, p2)
+            })
+            .sum();
 
         Ok(Self { p1, p2 })
     }

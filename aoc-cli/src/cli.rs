@@ -8,8 +8,8 @@ use aoc_plumbing::Problem;
 use clap::{Args, CommandFactory, Parser, Subcommand};
 use clap_complete::{generate, shells::Zsh};
 use dusty_shed::DustyShed;
-use fulminating_farmland::FulminatingFarmland;
 use foggy_forest::FoggyForest;
+use fulminating_farmland::FulminatingFarmland;
 // import_marker
 
 // I'm not proud
