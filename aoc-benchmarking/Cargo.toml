@@ -18,3 +18,4 @@ criterion = { version = "0.5.1", features = ["csv_output"] }
 aoc-plumbing = { path = "../aoc-plumbing" }
 dusty-shed = { path = "../day-001-dusty-shed" }
 fulminating-farmland = { path = "../day-002-fulminating-farmland" }
+foggy-forest = { path = "../day-003-foggy-forest" }

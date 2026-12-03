@@ -3,6 +3,7 @@ use std::env;
 use aoc_plumbing::Problem;
 use dusty_shed::DustyShed;
 use fulminating_farmland::FulminatingFarmland;
+use foggy_forest::FoggyForest;
 // import_marker
 
 macro_rules! generate_cli {
@@ -29,5 +30,6 @@ macro_rules! generate_cli {
 generate_cli! {
     (DustyShed, 1),
     (FulminatingFarmland, 2),
+    (FoggyForest, 3),
     // command_marker
 }
