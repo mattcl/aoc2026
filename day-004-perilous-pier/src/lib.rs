@@ -54,7 +54,7 @@ impl FromStr for PerilousPier {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         let mut p1 = 0;
 
-        let mut buffer = Vec::default();
+        let mut buffer = Vec::with_capacity(20_000);
         for line in s.trim().lines() {
             let region = buffer.len()..buffer.len() + line.len();
             for &ch in line.as_bytes() {
