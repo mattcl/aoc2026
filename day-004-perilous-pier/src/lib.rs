@@ -14,7 +14,9 @@ fn find_min_len(bytes: &[u8]) -> usize {
                 // of the strings for part 1 might start with a wildcard
                 .filter(|&&b| b != b'?');
 
-            if let Some(start) = stripe.next() && !stripe.all(|b| b == start) {
+            if let Some(start) = stripe.next()
+                && !stripe.all(|b| b == start)
+            {
                 continue 'outer;
             }
         }
