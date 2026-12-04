@@ -10,6 +10,7 @@ use clap_complete::{generate, shells::Zsh};
 use dusty_shed::DustyShed;
 use foggy_forest::FoggyForest;
 use fulminating_farmland::FulminatingFarmland;
+use perilous_pier::PerilousPier;
 // import_marker
 
 // I'm not proud
@@ -170,5 +171,6 @@ generate_cli! {
     (DustyShed, 1),
     (FulminatingFarmland, 2),
     (FoggyForest, 3),
+    (PerilousPier, 4),
     // command_marker
 }

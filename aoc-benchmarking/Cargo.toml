@@ -19,3 +19,4 @@ aoc-plumbing = { path = "../aoc-plumbing" }
 dusty-shed = { path = "../day-001-dusty-shed" }
 fulminating-farmland = { path = "../day-002-fulminating-farmland" }
 foggy-forest = { path = "../day-003-foggy-forest" }
+perilous-pier = { path = "../day-004-perilous-pier" }

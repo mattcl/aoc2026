@@ -83,11 +83,12 @@ dependencies = [
  "foggy-forest",
  "fulminating-farmland",
  "mimalloc",
+ "perilous-pier",
 ]
 
 [[package]]
 name = "aoc-cli"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "anyhow",
  "aoc-plumbing",
@@ -97,6 +98,7 @@ dependencies = [
  "foggy-forest",
  "fulminating-farmland",
  "mimalloc",
+ "perilous-pier",
  "serde",
  "serde_json",
 ]
@@ -731,6 +733,18 @@ name = "oorandom"
 version = "11.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d6790f58c7ff633d8771f42965289203411a5e5c68388703c06e14f24770b41e"
+
+[[package]]
+name = "perilous-pier"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "aoc-plumbing",
+ "aoc-std",
+ "nom",
+ "rustc-hash",
+ "serde",
+]
 
 [[package]]
 name = "pin-project-lite"

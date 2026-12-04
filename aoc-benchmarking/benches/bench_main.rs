@@ -4,6 +4,7 @@ use aoc_benchmarking::aoc_benches;
 use dusty_shed::DustyShed;
 use foggy_forest::FoggyForest;
 use fulminating_farmland::FulminatingFarmland;
+use perilous_pier::PerilousPier;
 // import_marker
 
 criterion_main! {
@@ -28,6 +29,12 @@ aoc_benches! {
         day_003,
         "../day-003-foggy-forest/input.txt",
         FoggyForest,
+        "Combined"
+    ),
+    (
+        day_004,
+        "../day-004-perilous-pier/input.txt",
+        PerilousPier,
         "Combined"
     ),
     // bench_marker
