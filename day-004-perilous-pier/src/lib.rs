@@ -2,44 +2,26 @@ use std::str::FromStr;
 
 use aoc_plumbing::Problem;
 
+// this performs about the same as checking chunks, but it avoids most
+// allocations (we don't have to allocate the first chunk)
 fn find_min_len(bytes: &[u8]) -> usize {
-    let lower_bound = (bytes.len() / 200).max(1);
-    'outer: for min in lower_bound..bytes.len() {
-        let mut iter = bytes.chunks(min);
-        let mut working = match iter.next().map(|v| v.to_vec()) {
-            Some(v) => v,
-            None => {
-                return usize::MAX;
-            }
-        };
-        // okay, now let's check all the next chunks against this one
-        for chunk in iter {
-            for (idx, byte) in working.iter_mut().enumerate() {
-                if idx >= chunk.len() {
-                    return min;
-                }
-                *byte &= chunk[idx];
-                if *byte == 0 {
-                    continue 'outer;
-                }
+    'outer: for min in 1..=bytes.len() {
+        for idx in 0..min {
+            let mut stripe = bytes[idx..]
+                .iter()
+                .step_by(min)
+                // it would be nice to avoid this additional filter, but some
+                // of the strings for part 1 might start with a wildcard
+                .filter(|&&b| b != b'?');
+
+            if let Some(start) = stripe.next() && !stripe.all(|b| b == start) {
+                continue 'outer;
             }
         }
 
         return min;
     }
     bytes.len()
-}
-
-fn to_mask(byte: u8) -> u8 {
-    match byte {
-        b'r' => 1,
-        b'o' => 2,
-        b'y' => 4,
-        b'g' => 8,
-        b'b' => 16,
-        b'v' => 32,
-        _ => 0b111111,
-    }
 }
 
 #[derive(Debug, Clone)]
@@ -52,18 +34,11 @@ impl FromStr for PerilousPier {
     type Err = anyhow::Error;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        let mut p1 = 0;
-
-        let mut buffer = Vec::with_capacity(20_000);
-        for line in s.trim().lines() {
-            let region = buffer.len()..buffer.len() + line.len();
-            for &ch in line.as_bytes() {
-                let v = to_mask(ch);
-                buffer.push(v);
-            }
-            p1 += find_min_len(&buffer[region]);
-        }
-
+        let s = s.trim();
+        // this is 20 microseconds faster that splitting on chars
+        let p1 = s.as_bytes().split(|&b| b == b'\n').map(find_min_len).sum();
+        // this is faster than str replace(..)
+        let buffer: Vec<_> = s.bytes().filter(|&b| b != b'\n').collect();
         let p2 = find_min_len(&buffer);
 
         Ok(Self { p1, p2 })
