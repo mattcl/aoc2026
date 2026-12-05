@@ -1,6 +1,10 @@
 use std::str::FromStr;
+// use std::{
+//     cmp::Reverse,
+//     collections::BinaryHeap,
+//     str::FromStr
+// };
 
-use anyhow::bail;
 use aoc_plumbing::Problem;
 // use rustc_hash::FxHashMap;
 
@@ -26,30 +30,50 @@ impl FromStr for DustyShed {
 
         // let mut ranked: Vec<_> = counts.into_iter().collect();
 
-        let mut counts = vec![u16::MAX; 1000];
+        let mut counts = vec![0; 1000];
 
         for v in s.trim().lines().map(|l| l.parse::<usize>()) {
             let v = v?;
-            if counts[v] == u16::MAX {
-                counts[v] = 1;
-            } else {
-                counts[v] += 1;
-            }
+            counts[v] += 1;
         }
 
+        // let mut min: BinaryHeap<(i32, usize)> = BinaryHeap::with_capacity(3);
+        // let mut max: BinaryHeap<Reverse<(i32, usize)>> = BinaryHeap::with_capacity(3);
+
+        // let mut iter = counts.into_iter().enumerate().filter(|(_, c)| c > &0);
+
+        // for _ in 0..3 {
+        //     if let Some((idx, count)) = iter.next() {
+        //         max.push(Reverse((count, idx)));
+        //         min.push((count, idx));
+        //     }
+        // }
+
+        // for (idx, count) in iter {
+        //     if let Some(mut smallest) = max.peek_mut() && count > smallest.0.0 {
+        //         *smallest = Reverse((count, idx));
+        //     }
+        //     if let Some(mut largest) = min.peek_mut() && count < largest.0 {
+        //         *largest = (count, idx);
+        //     }
+        // }
+
+        // let p1 = max.into_iter().map(|Reverse((_, v))| v).product();
+        // let p2 = min.into_iter().map(|(_, v)| v).product();
+
+        // this is still faster than the binary heap, even though it allocates
+        // way more. It's probably because comparisons don't need to be made on
+        // every iter outside of the quicksort
         let mut ranked: Vec<_> = counts
             .into_iter()
             .enumerate()
-            .filter(|(_, v)| v < &u16::MAX)
+            .filter(|(_, v)| *v > 0)
             .collect();
         ranked.sort_unstable_by_key(|a| a.1);
 
-        let (p2, p1) = match ranked.as_slice() {
-            // this doesn't work for inputs with fewer than six unique values,
-            // but none of the real inputs will be like that
-            [a, b, c, .., d, e, f] => (a.0 * b.0 * c.0, d.0 * e.0 * f.0),
-            _ => bail!("invalid input"),
-        };
+        let p2 = ranked[0].0 * ranked[1].0 * ranked[2].0;
+        let len = ranked.len();
+        let p1 = ranked[len - 1].0 * ranked[len - 2].0 * ranked[len - 3].0;
 
         Ok(Self { p1, p2 })
     }
