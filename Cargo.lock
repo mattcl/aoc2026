@@ -218,12 +218,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "array-deque"
-version = "0.4.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "85b654cfc875a8e984a652e177a946379ef5f1e7a2297d6e0def7173c7a79ea7"
-
-[[package]]
 name = "autocfg"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -441,9 +435,6 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "aoc-plumbing",
- "aoc-std",
- "nom",
- "rustc-hash",
  "serde",
 ]
 
@@ -476,9 +467,7 @@ dependencies = [
  "anyhow",
  "aoc-plumbing",
  "aoc-std",
- "nom",
  "rayon",
- "rustc-hash",
  "serde",
 ]
 
@@ -488,9 +477,6 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "aoc-plumbing",
- "aoc-std",
- "nom",
- "rustc-hash",
  "serde",
 ]
 
@@ -748,9 +734,6 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "aoc-plumbing",
- "aoc-std",
- "nom",
- "rustc-hash",
  "serde",
 ]
 
@@ -862,7 +845,6 @@ dependencies = [
  "anyhow",
  "aoc-plumbing",
  "aoc-std",
- "array-deque",
  "serde",
 ]
 

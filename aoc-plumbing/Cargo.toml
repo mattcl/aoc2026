@@ -9,4 +9,6 @@ description = "Plumbing for Advent of Code (problem traits and such)"
 
 [dependencies]
 serde = { version = "1.0", features = ["derive"] }
+
+[dev-dependencies]
 serde_json = { workspace = true }

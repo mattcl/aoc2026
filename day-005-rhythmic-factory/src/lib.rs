@@ -3,7 +3,6 @@ use std::str::FromStr;
 use anyhow::bail;
 use aoc_plumbing::Problem;
 use aoc_std::collections::BitSet;
-use array_deque::ArrayDeque;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Button {
@@ -154,26 +153,28 @@ impl Problem for RhythmicFactory {
     }
 
     fn part_two(&mut self) -> Result<Self::P2, Self::ProblemError> {
-        // let mut val_cache = vec![false; 10_000];
         let mut val_cache: BitSet<157> = BitSet::default();
-        let mut fringe = ArrayDeque::new(10_000);
-        fringe.push_back(0);
-        // val_cache[0] = true;
+        // compared to ArrayDeque or VecDeque, we know we have to allocate this
+        // memory anyway, and we know we can't have more than this many numbers,
+        // so let't just keep appending and just track our start position
+        let mut fringe = Vec::with_capacity(10_000);
+        fringe.push(0);
+        let mut idx = 0;
         val_cache.insert(0);
         let mut sum = 0;
 
-        while let Some(cur) = fringe.pop_front() {
+        while idx < fringe.len() {
+            let cur = fringe[idx];
             for button in self.buttons.iter() {
                 let next = button.modify(cur);
-                // if next == cur || val_cache[next as usize] {
                 if next == cur || val_cache.contains(next as usize) {
                     continue;
                 }
-                // val_cache[next as usize] = true;
                 val_cache.insert(next as usize);
                 sum += next as usize;
-                fringe.push_back(next);
+                fringe.push(next);
             }
+            idx += 1;
         }
         Ok(sum)
     }

@@ -3,13 +3,16 @@ use std::str::FromStr;
 use aoc_plumbing::Problem;
 
 #[derive(Debug, Clone)]
-pub struct {{project-name|upper_camel_case}};
+pub struct {{project-name|upper_camel_case}} {
+    p1: usize,
+    p2: usize,
+}
 
 impl FromStr for {{project-name|upper_camel_case}} {
     type Err = anyhow::Error;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        Ok(Self)
+        Ok(Self { p1: 0, p2: 0 })
     }
 }
 
@@ -19,15 +22,15 @@ impl Problem for {{project-name|upper_camel_case}} {
     const README: &'static str = include_str!("../README.md");
 
     type ProblemError = anyhow::Error;
-    type P1 = i64;
-    type P2 = i64;
+    type P1 = usize;
+    type P2 = usize;
 
     fn part_one(&mut self) -> Result<Self::P1, Self::ProblemError> {
-        Ok(0)
+        Ok(self.p1)
     }
 
     fn part_two(&mut self) -> Result<Self::P2, Self::ProblemError> {
-        Ok(0)
+        Ok(self.p2)
     }
 }
 
