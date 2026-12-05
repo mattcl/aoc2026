@@ -1,7 +1,9 @@
-use std::{collections::VecDeque, str::FromStr};
+use std::str::FromStr;
 
 use anyhow::bail;
 use aoc_plumbing::Problem;
+use aoc_std::collections::BitSet;
+use array_deque::ArrayDeque;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Button {
@@ -23,7 +25,7 @@ impl Button {
                 if input == (*left as u16) {
                     *right as u16
                 } else {
-                    let mut count = 0;
+                    let mut exp = 1;
                     let mut output = 0;
                     while input > 0 {
                         let d = if input % 10 == (*left as u16) {
@@ -31,21 +33,21 @@ impl Button {
                         } else {
                             input % 10
                         };
-                        output += 10_u16.pow(count) * d;
-                        count += 1;
+                        output += exp * d;
+                        exp = exp.saturating_mul(10);
                         input /= 10;
                     }
                     output
                 }
             }
             Button::Oct => {
-                let mut count = 0;
+                let mut exp = 1;
                 let mut output = 0;
 
                 while input > 0 {
                     let d = input % 8;
-                    output += 10_u16.pow(count) * d;
-                    count += 1;
+                    output += exp * d;
+                    exp = exp.saturating_mul(10);
                     input /= 8;
                 }
 
@@ -151,19 +153,23 @@ impl Problem for RhythmicFactory {
     }
 
     fn part_two(&mut self) -> Result<Self::P2, Self::ProblemError> {
-        let mut val_cache = vec![false; 10_000];
-        let mut fringe = VecDeque::with_capacity(1_000);
+        // let mut val_cache = vec![false; 10_000];
+        let mut val_cache: BitSet<157> = BitSet::default();
+        let mut fringe = ArrayDeque::new(10_000);
         fringe.push_back(0);
-        val_cache[0] = true;
+        // val_cache[0] = true;
+        val_cache.insert(0);
         let mut sum = 0;
 
         while let Some(cur) = fringe.pop_front() {
             for button in self.buttons.iter() {
                 let next = button.modify(cur);
-                if next == cur || val_cache[next as usize] {
+                // if next == cur || val_cache[next as usize] {
+                if next == cur || val_cache.contains(next as usize) {
                     continue;
                 }
-                val_cache[next as usize] = true;
+                // val_cache[next as usize] = true;
+                val_cache.insert(next as usize);
                 sum += next as usize;
                 fringe.push_back(next);
             }

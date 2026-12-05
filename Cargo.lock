@@ -89,7 +89,7 @@ dependencies = [
 
 [[package]]
 name = "aoc-cli"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "anyhow",
  "aoc-plumbing",
@@ -216,6 +216,12 @@ dependencies = [
  "nom",
  "thiserror",
 ]
+
+[[package]]
+name = "array-deque"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "85b654cfc875a8e984a652e177a946379ef5f1e7a2297d6e0def7173c7a79ea7"
 
 [[package]]
 name = "autocfg"
@@ -855,6 +861,8 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "aoc-plumbing",
+ "aoc-std",
+ "array-deque",
  "serde",
 ]
 
