@@ -11,6 +11,7 @@ use dusty_shed::DustyShed;
 use foggy_forest::FoggyForest;
 use fulminating_farmland::FulminatingFarmland;
 use perilous_pier::PerilousPier;
+use rhythmic_factory::RhythmicFactory;
 // import_marker
 
 // I'm not proud
@@ -172,5 +173,6 @@ generate_cli! {
     (FulminatingFarmland, 2),
     (FoggyForest, 3),
     (PerilousPier, 4),
+    (RhythmicFactory, 5),
     // command_marker
 }

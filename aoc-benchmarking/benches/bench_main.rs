@@ -5,6 +5,7 @@ use dusty_shed::DustyShed;
 use foggy_forest::FoggyForest;
 use fulminating_farmland::FulminatingFarmland;
 use perilous_pier::PerilousPier;
+use rhythmic_factory::RhythmicFactory;
 // import_marker
 
 criterion_main! {
@@ -36,6 +37,13 @@ aoc_benches! {
         "../day-004-perilous-pier/input.txt",
         PerilousPier,
         "Combined"
+    ),
+    (
+        day_005,
+        "../day-005-rhythmic-factory/input.txt",
+        RhythmicFactory,
+        "Part 1",
+        "Part 2"
     ),
     // bench_marker
 }
