@@ -16,48 +16,49 @@ pub enum Button {
 }
 
 impl Button {
-    pub fn modify(&self, mut input: u16) -> u16 {
+    pub fn modify(&self, input: u16) -> u16 {
         let output = match self {
             Button::Append(v) => input.saturating_mul(10).saturating_add(*v as u16),
             Button::Mul(v) => input.saturating_mul(*v as u16),
             Button::Div(v) => input / (*v as u16),
             Button::Replace { left, right } => {
-                if input == (*left as u16) {
-                    *right as u16
-                } else {
-                    let mut exp = 1;
-                    let mut output = 0;
-                    while input > 0 {
-                        let d = if input % 10 == (*left as u16) {
-                            *right as u16
-                        } else {
-                            input % 10
-                        };
-                        output += exp * d;
-                        exp = exp.saturating_mul(10);
-                        input /= 10;
-                    }
-                    output
-                }
+                fixed_width_replace(input, *left as u16, *right as u16)
             }
-            Button::Oct => {
-                let mut exp = 1;
-                let mut output = 0;
-
-                while input > 0 {
-                    let d = input % 8;
-                    output += exp * d;
-                    exp = exp.saturating_mul(10);
-                    input /= 8;
-                }
-
-                output
-            }
+            Button::Oct => fixed_width_octal(input),
             Button::Bksp => input / 10,
         };
 
         if output >= 10_000 { input } else { output }
     }
+}
+
+fn fixed_width_octal(input: u16) -> u16 {
+    let a = input % 8;
+    let b = (input / 8) % 8 * 10;
+    let c = (input / 64) % 8 * 100;
+    let d = (input / 512) % 8 * 1_000;
+    let e = (input / 4096) % 8 * 10_000;
+
+    a + b + c + d + e
+}
+
+fn fixed_width_replace(input: u16, left: u16, right: u16) -> u16 {
+    let a = input % 10;
+    let b = (input / 10) % 10;
+    let c = (input / 100) % 10;
+    let d = (input / 1_000) % 10;
+
+    replace(a, left, right, true)
+        + replace(b, left, right, input >= 10) * 10
+        + replace(c, left, right, input >= 100) * 100
+        + replace(d, left, right, input >= 1000) * 1_000
+}
+
+// this isn't actually faster than the branching version, likely because the
+// number of operations
+fn replace(digit: u16, left: u16, right: u16, cutoff: bool) -> u16 {
+    let cond = digit == left && cutoff;
+    u16::from(cond) * right + u16::from(!cond) * digit
 }
 
 #[derive(Debug, Clone)]
