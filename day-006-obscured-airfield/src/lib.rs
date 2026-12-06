@@ -162,6 +162,21 @@ fn find_desired(target: usize, lights: &[Light]) -> anyhow::Result<Point2D<i16>>
     bail!("invalid input");
 }
 
+// strings, yo. The fast cli doesn't do proper json output, to avoid serde.
+#[cfg(feature = "lite")]
+impl<const N: usize> ObscuredAirfieldGen<N> {
+    fn str_out(&self) -> String {
+        format!("\"{},{}\"", self.p2.x, self.p2.y)
+    }
+}
+
+#[cfg(not(feature = "lite"))]
+impl<const N: usize> ObscuredAirfieldGen<N> {
+    fn str_out(&self) -> String {
+        format!("{},{}", self.p2.x, self.p2.y)
+    }
+}
+
 impl<const N: usize> Problem for ObscuredAirfieldGen<N> {
     const DAY: usize = 6;
     const TITLE: &'static str = "obscured airfield";
@@ -176,7 +191,7 @@ impl<const N: usize> Problem for ObscuredAirfieldGen<N> {
     }
 
     fn part_two(&mut self) -> Result<Self::P2, Self::ProblemError> {
-        Ok(format!("{},{}", self.p2.x, self.p2.y))
+        Ok(self.str_out())
     }
 }
 
