@@ -19,3 +19,4 @@ fulminating-farmland = { path = "../day-002-fulminating-farmland" }
 foggy-forest = { path = "../day-003-foggy-forest" }
 perilous-pier = { path = "../day-004-perilous-pier" }
 rhythmic-factory = { path = "../day-005-rhythmic-factory" }
+obscured-airfield = { path = "../day-006-obscured-airfield" }

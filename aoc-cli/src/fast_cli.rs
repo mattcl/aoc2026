@@ -4,6 +4,7 @@ use aoc_plumbing::Problem;
 use dusty_shed::DustyShed;
 use foggy_forest::FoggyForest;
 use fulminating_farmland::FulminatingFarmland;
+use obscured_airfield::ObscuredAirfield;
 use perilous_pier::PerilousPier;
 use rhythmic_factory::RhythmicFactory;
 // import_marker
@@ -35,5 +36,6 @@ generate_cli! {
     (FoggyForest, 3),
     (PerilousPier, 4),
     (RhythmicFactory, 5),
+    (ObscuredAirfield, 6),
     // command_marker
 }

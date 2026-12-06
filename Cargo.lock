@@ -83,13 +83,14 @@ dependencies = [
  "foggy-forest",
  "fulminating-farmland",
  "mimalloc",
+ "obscured-airfield",
  "perilous-pier",
  "rhythmic-factory",
 ]
 
 [[package]]
 name = "aoc-cli"
-version = "0.5.4"
+version = "0.6.0"
 dependencies = [
  "anyhow",
  "aoc-plumbing",
@@ -99,6 +100,7 @@ dependencies = [
  "foggy-forest",
  "fulminating-farmland",
  "mimalloc",
+ "obscured-airfield",
  "perilous-pier",
  "rhythmic-factory",
  "serde",
@@ -143,14 +145,12 @@ dependencies = [
 
 [[package]]
 name = "aoc-geometry"
-version = "0.5.6"
+version = "0.5.7"
 source = "registry+https://gitea.hl.ancalagon.black/matt/_cargo-index.git"
-checksum = "26f07a683a0598872c14d5eabbf0c395161a0ae6f23740c4aec802cebeec0dbe"
+checksum = "7909c035d40baf0ca2f39c872c34dfc39fa3d329f73a52b6fa38e0502318eae4"
 dependencies = [
  "aoc-directions",
  "num",
- "serde",
- "serde_json",
  "thiserror",
 ]
 
@@ -708,6 +708,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841"
 dependencies = [
  "autocfg",
+]
+
+[[package]]
+name = "obscured-airfield"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "aoc-plumbing",
+ "aoc-std",
+ "serde",
 ]
 
 [[package]]

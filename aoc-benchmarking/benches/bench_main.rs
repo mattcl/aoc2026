@@ -4,6 +4,7 @@ use aoc_benchmarking::aoc_benches;
 use dusty_shed::DustyShed;
 use foggy_forest::FoggyForest;
 use fulminating_farmland::FulminatingFarmland;
+use obscured_airfield::ObscuredAirfield;
 use perilous_pier::PerilousPier;
 use rhythmic_factory::RhythmicFactory;
 // import_marker
@@ -44,6 +45,12 @@ aoc_benches! {
         RhythmicFactory,
         "Part 1",
         "Part 2"
+    ),
+    (
+        day_006,
+        "../day-006-obscured-airfield/input.txt",
+        ObscuredAirfield,
+        "Combined"
     ),
     // bench_marker
 }
