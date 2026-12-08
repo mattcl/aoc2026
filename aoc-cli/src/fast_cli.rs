@@ -7,6 +7,7 @@ use fulminating_farmland::FulminatingFarmland;
 use obscured_airfield::ObscuredAirfield;
 use perilous_pier::PerilousPier;
 use rhythmic_factory::RhythmicFactory;
+use lava_flows::LavaFlows;
 // import_marker
 
 macro_rules! generate_cli {
@@ -37,5 +38,6 @@ generate_cli! {
     (PerilousPier, 4),
     (RhythmicFactory, 5),
     (ObscuredAirfield, 6),
+    (LavaFlows, 7),
     // command_marker
 }

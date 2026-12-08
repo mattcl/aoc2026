@@ -7,6 +7,7 @@ use fulminating_farmland::FulminatingFarmland;
 use obscured_airfield::ObscuredAirfield;
 use perilous_pier::PerilousPier;
 use rhythmic_factory::RhythmicFactory;
+use lava_flows::LavaFlows;
 // import_marker
 
 criterion_main! {
@@ -50,6 +51,12 @@ aoc_benches! {
         day_006,
         "../day-006-obscured-airfield/input.txt",
         ObscuredAirfield,
+        "Combined"
+    ),
+    (
+        day_007,
+        "../day-007-lava-flows/input.txt",
+        LavaFlows,
         "Combined"
     ),
     // bench_marker
