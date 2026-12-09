@@ -4,10 +4,10 @@ use aoc_benchmarking::aoc_benches;
 use dusty_shed::DustyShed;
 use foggy_forest::FoggyForest;
 use fulminating_farmland::FulminatingFarmland;
+use lava_flows::LavaFlows;
 use obscured_airfield::ObscuredAirfield;
 use perilous_pier::PerilousPier;
 use rhythmic_factory::RhythmicFactory;
-use lava_flows::LavaFlows;
 // import_marker
 
 criterion_main! {

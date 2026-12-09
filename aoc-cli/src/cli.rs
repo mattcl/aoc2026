@@ -10,10 +10,10 @@ use clap_complete::{generate, shells::Zsh};
 use dusty_shed::DustyShed;
 use foggy_forest::FoggyForest;
 use fulminating_farmland::FulminatingFarmland;
+use lava_flows::LavaFlows;
 use obscured_airfield::ObscuredAirfield;
 use perilous_pier::PerilousPier;
 use rhythmic_factory::RhythmicFactory;
-use lava_flows::LavaFlows;
 // import_marker
 
 // I'm not proud

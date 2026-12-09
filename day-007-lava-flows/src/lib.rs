@@ -1,12 +1,21 @@
 use std::str::FromStr;
 
-use anyhow::anyhow;
 use aoc_plumbing::Problem;
-use aoc_std::{collections::{FxIndexMap, FxIndexSet, matrix::Matrix}, geometry::Point2D, math::linear::gaussian_elimination_under};
-use fraction::{Fraction, One, ToPrimitive};
-use nom::{IResult, branch, bytes::complete::tag, character::complete::{self, alpha1}, combinator, multi::separated_list1, sequence::{preceded, separated_pair}};
-use rustc_hash::{FxHashMap, FxHashSet};
-
+use aoc_std::{
+    collections::matrix::SparseColMatrix, geometry::Point2D,
+    math::linear::gaussian_elimination_sparse,
+};
+use fraction::{Fraction, One, ToPrimitive, Zero};
+use nom::{
+    IResult, branch,
+    bytes::complete::tag,
+    character::complete::{self, alpha1},
+    combinator,
+    multi::separated_list1,
+    sequence::{preceded, separated_pair},
+};
+use rustc_hash::FxHashMap;
+use xxhash_rust::xxh3::xxh3_64;
 
 #[derive(Debug, Clone)]
 pub struct LavaFlows {
@@ -18,169 +27,63 @@ impl FromStr for LavaFlows {
     type Err = anyhow::Error;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        let (_, mut raw_instructions) = parse_location_instructions(s).map_err(|e| e.to_owned())?;
-        // this will put all the exact value defs on top, followed by all the
-        // relative, followed by all the between
-        raw_instructions.sort_unstable_by_key(|i| i.instruction);
+        let (_, raw_instructions) = parse_location_instructions(s).map_err(|e| e.to_owned())?;
+        // // this will put all the exact value defs on top, followed by all the
+        // // relative, followed by all the between
+        // raw_instructions.sort_unstable_by_key(|i| i.instruction);
 
-        let mut value_map = FxHashMap::default();
+        // let mut coefficient_map = FxIndexSet::default();
+        let mut coefficient_map = FxHashMap::default();
+        coefficient_map.insert(xxh3_64("X".as_bytes()), coefficient_map.len());
+        coefficient_map.insert(xxh3_64("SHOVEL".as_bytes()), 1);
 
-        let mut i = 0;
-        while i < raw_instructions.len() {
-            let inst = &raw_instructions[i];
-            if let Instruction::Value(v) = &inst.instruction {
-                value_map.insert(inst.name, *v);
-            } else {
-                break;
-            }
-            i += 1;
-        }
+        let mut values = vec![Point2D::zero(); raw_instructions.len()];
+        let mut matrix = SparseColMatrix::new(raw_instructions.len(), raw_instructions.len());
 
-        let ref_marker = i;
-
-        let mut coefficient_map = FxIndexSet::default();
-        coefficient_map.insert("X");
-        coefficient_map.insert("SHOVEL");
-
-        for inst in raw_instructions.iter().skip(ref_marker) {
+        let mut next = 1;
+        for (r, inst) in raw_instructions.into_iter().enumerate() {
+            let a_idx = *coefficient_map.entry(inst.name).or_insert_with(|| {
+                next += 1;
+                next
+            });
+            matrix[r].set(a_idx, Point2D::one());
             match inst.instruction {
+                Instruction::Value(v) => {
+                    values[r] = v;
+                }
                 Instruction::Relative { delta, other } => {
-                    if let Some(v) = value_map.get(other).copied() {
-                        value_map.insert(inst.name, v + delta);
-                        coefficient_map.remove(inst.name);
-                    } else if let Some(v) = value_map.get(inst.name).copied() {
-                        value_map.insert(other, v - delta);
-                        coefficient_map.remove(other);
-                    } else {
-                        coefficient_map.insert(inst.name);
-                        coefficient_map.insert(other);
-                    }
-                },
+                    let b_idx = *coefficient_map.entry(other).or_insert_with(|| {
+                        next += 1;
+                        next
+                    });
+                    matrix[r].set(b_idx, -Point2D::one());
+                    values[r] = delta;
+                }
                 Instruction::Between { left, right } => {
-                    if !value_map.contains_key(inst.name) {
-                        coefficient_map.insert(inst.name);
-                    }
-
-                    if !value_map.contains_key(left) {
-                        coefficient_map.insert(left);
-                    }
-
-                    if !value_map.contains_key(right) {
-                        coefficient_map.insert(right);
-                    }
-                },
-                _ => unreachable!("there should be no value variants here"),
+                    let b_idx = *coefficient_map.entry(left).or_insert_with(|| {
+                        next += 1;
+                        next
+                    });
+                    let c_idx = *coefficient_map.entry(right).or_insert_with(|| {
+                        next += 1;
+                        next
+                    });
+                    matrix[r].set(b_idx, -Point2D::one() / Fraction::from(2));
+                    matrix[r].set(c_idx, -Point2D::one() / Fraction::from(2));
+                }
             }
         }
 
-        let n = coefficient_map.len();
-        let mut matrix: Matrix<Point2D<Fraction>> = Matrix::new(n, n + 1);
-
-        let mut row = 0;
-        for inst in raw_instructions.into_iter().skip(ref_marker) {
-            match inst.instruction {
-                Instruction::Relative { delta, other } => {
-                    match (value_map.get(inst.name), value_map.get(other)) {
-                        (None, None) => {
-                            let a = coefficient_map.get_index_of(inst.name).ok_or_else(|| anyhow!("invalid input"))?;
-                            let b = coefficient_map.get_index_of(other).ok_or_else(|| anyhow!("invalid input"))?;
-
-                            matrix[row][a] = Point2D::one();
-                            matrix[row][b] = -Point2D::one();
-                            matrix[row][n] = Point2D { x: delta.x.into(), y: delta.y.into() };
-                        },
-                        (None, Some(ov)) => {
-                            let a = coefficient_map.get_index_of(inst.name).ok_or_else(|| anyhow!("invalid input"))?;
-                            matrix[row][a] = Point2D::one();
-                            let v = ov + delta;
-                            matrix[row][n] = Point2D { x: v.x.into(), y: v.y.into() };
-                        },
-                        (Some(av), None) => {
-                            let b = coefficient_map.get_index_of(other).ok_or_else(|| anyhow!("invalid input"))?;
-                            matrix[row][b] = Point2D::one();
-                            let v = av - delta;
-                            matrix[row][n] = Point2D { x: v.x.into(), y: v.y.into() };
-                        },
-                        // are both sides in the value map? if so, skip this
-                        (Some(_), Some(_)) => {
-                            continue;
-                        },
-                    }
-                },
-                Instruction::Between { left, right } => {
-                    match (value_map.get(inst.name), value_map.get(left), value_map.get(right)) {
-                        (None, None, None) => {
-                            let a = coefficient_map.get_index_of(inst.name).ok_or_else(|| anyhow!("invalid input"))?;
-                            let b = coefficient_map.get_index_of(left).ok_or_else(|| anyhow!("invalid input"))?;
-                            let c = coefficient_map.get_index_of(right).ok_or_else(|| anyhow!("invalid input"))?;
-
-                            matrix[row][a] = Point2D::one();
-                            matrix[row][b] = -Point2D::one() / Fraction::from(2);
-                            matrix[row][c] = -Point2D::one() / Fraction::from(2);
-                        },
-                        (None, None, Some(rv)) => {
-                            let a = coefficient_map.get_index_of(inst.name).ok_or_else(|| anyhow!("invalid input"))?;
-                            let b = coefficient_map.get_index_of(left).ok_or_else(|| anyhow!("invalid input"))?;
-
-                            matrix[row][a] = Point2D::one();
-                            matrix[row][b] = -Point2D::one() / Fraction::from(2);
-                            matrix[row][n] = Point2D { x: rv.x.into(), y: rv.y.into() } / Fraction::from(2);
-                        },
-                        (None, Some(lv), None) => {
-                            let a = coefficient_map.get_index_of(inst.name).ok_or_else(|| anyhow!("invalid input"))?;
-                            let c = coefficient_map.get_index_of(right).ok_or_else(|| anyhow!("invalid input"))?;
-
-                            matrix[row][a] = Point2D::one();
-                            matrix[row][c] = -Point2D::one() / Fraction::from(2);
-                            matrix[row][n] = Point2D { x: lv.x.into(), y: lv.y.into() } / Fraction::from(2);
-                        },
-                        (None, Some(lv), Some(rv)) => {
-                            let a = coefficient_map.get_index_of(inst.name).ok_or_else(|| anyhow!("invalid input"))?;
-
-                            matrix[row][a] = Point2D::one();
-                            let v = lv + rv;
-                            matrix[row][n] = Point2D { x: v.x.into(), y: v.y.into() } / Fraction::from(2);
-                        },
-                        (Some(av), None, None) => {
-                            let b = coefficient_map.get_index_of(left).ok_or_else(|| anyhow!("invalid input"))?;
-                            let c = coefficient_map.get_index_of(right).ok_or_else(|| anyhow!("invalid input"))?;
-
-                            matrix[row][b] = Point2D::one() / Fraction::from(2);
-                            matrix[row][c] = Point2D::one() / Fraction::from(2);
-                            matrix[row][n] = Point2D { x: av.x.into(), y: av.y.into() };
-                        },
-                        (Some(av), None, Some(rv)) => {
-                            let b = coefficient_map.get_index_of(left).ok_or_else(|| anyhow!("invalid input"))?;
-                            matrix[row][b] = Point2D::one();
-                            let v = av * 2 - rv;
-                            matrix[row][n] = Point2D { x: v.x.into(), y: v.y.into() };
-                        },
-                        (Some(av), Some(lv), None) => {
-                            let c = coefficient_map.get_index_of(right).ok_or_else(|| anyhow!("invalid input"))?;
-                            matrix[row][c] = Point2D::one();
-                            let v = av * 2 - lv;
-                            matrix[row][n] = Point2D { x: v.x.into(), y: v.y.into() };
-                        },
-                        (Some(_), Some(_), Some(_)) => {
-                            continue;
-                        },
-                    }
-                },
-                _ => unreachable!("there should be no value variants here"),
-            }
-            row += 1;
-        }
-
-        let vals = gaussian_elimination_under(&mut matrix, false);
-
+        matrix.update_cols();
+        let res = gaussian_elimination_sparse(&mut matrix, &mut values, false);
         let p1 = Point2D {
-            x: vals[1].x.to_i32().unwrap_or_default(),
-            y: vals[1].y.to_i32().unwrap_or_default(),
+            x: res[1].x.to_i32().unwrap_or_default(),
+            y: res[1].y.to_i32().unwrap_or_default(),
         };
 
         let p2 = Point2D {
-            x: vals[0].x.to_i32().unwrap_or_default(),
-            y: vals[0].y.to_i32().unwrap_or_default(),
+            x: res[0].x.to_i32().unwrap_or_default(),
+            y: res[0].y.to_i32().unwrap_or_default(),
         };
 
         Ok(Self { p1, p2 })
@@ -188,17 +91,20 @@ impl FromStr for LavaFlows {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-struct LocationInstruction<'a> {
-    name: &'a str,
-    instruction: Instruction<'a>,
+struct LocationInstruction {
+    name: u64,
+    instruction: Instruction,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-enum Instruction<'a> {
-    Value(Point2D<i32>),
+enum Instruction {
+    Value(Point2D<Fraction>),
     // a = d + o
     // a - o = d
-    Relative { delta: Point2D<i32>, other: &'a str },
+    Relative {
+        delta: Point2D<Fraction>,
+        other: u64,
+    },
     // a = l - (l - r) / 2
     // 2a - l - r = 0
     // a - l/2 - r/2 = 0
@@ -206,61 +112,64 @@ enum Instruction<'a> {
     // 2a = l + r
     // l = 2a - r
     // r = 2a - l
-    Between { left: &'a str, right: &'a str },
+    Between {
+        left: u64,
+        right: u64,
+    },
 }
 
-fn parse_location_instructions<'a>(input: &'a str) -> IResult<&'a str, Vec<LocationInstruction<'a>>> {
+fn parse_location_instructions(input: &str) -> IResult<&str, Vec<LocationInstruction>> {
     separated_list1(complete::newline, parse_location_instruction)(input)
-
 }
 
-fn parse_location_instruction<'a>(input: &'a str) -> IResult<&'a str, LocationInstruction<'a>> {
+fn parse_location_instruction(input: &str) -> IResult<&str, LocationInstruction> {
     combinator::map(
-        separated_pair(
-            alpha1,
-            tag(" is "),
-            parse_instruction,
-        ),
-        |(name, instruction)| LocationInstruction { name, instruction }
+        separated_pair(alpha1, tag(" is "), parse_instruction),
+        |(name, instruction)| LocationInstruction {
+            name: xxh3_64(name.as_bytes()),
+            instruction,
+        },
     )(input)
 }
 
-fn parse_instruction<'a>(input: &'a str) -> IResult<&'a str, Instruction<'a>> {
-    branch::alt((
-        parse_value,
-        parse_between,
-        parse_relative,
-    ))(input)
+fn parse_instruction(input: &str) -> IResult<&str, Instruction> {
+    branch::alt((parse_value, parse_between, parse_relative))(input)
 }
 
-fn parse_value<'a>(input: &'a str) -> IResult<&'a str, Instruction<'a>> {
-    combinator::map(
-        preceded(tag("at "), parse_coord),
-        Instruction::Value
-    )(input)
+fn parse_value(input: &str) -> IResult<&str, Instruction> {
+    combinator::map(preceded(tag("at "), parse_coord), Instruction::Value)(input)
 }
 
-fn parse_relative<'a>(input: &'a str) -> IResult<&'a str, Instruction<'a>> {
+fn parse_relative(input: &str) -> IResult<&str, Instruction> {
     combinator::map(
         separated_pair(parse_coord, tag(" from "), alpha1),
-        |(delta, other)| Instruction::Relative { delta, other }
+        |(delta, other)| Instruction::Relative {
+            delta,
+            other: xxh3_64(other.as_bytes()),
+        },
     )(input)
 }
 
-fn parse_between<'a>(input: &'a str) -> IResult<&'a str, Instruction<'a>> {
+fn parse_between(input: &str) -> IResult<&str, Instruction> {
     combinator::map(
         preceded(
             tag("between "),
             separated_pair(alpha1, tag(" and "), alpha1),
         ),
-        |(left, right)| Instruction::Between { left, right }
+        |(left, right): (&str, &str)| Instruction::Between {
+            left: xxh3_64(left.as_bytes()),
+            right: xxh3_64(right.as_bytes()),
+        },
     )(input)
 }
 
-fn parse_coord(input: &str) -> IResult<&str, Point2D<i32>> {
+fn parse_coord(input: &str) -> IResult<&str, Point2D<Fraction>> {
     combinator::map(
         separated_pair(complete::i32, complete::char(','), complete::i32),
-        |(x, y)| Point2D { x, y }
+        |(x, y)| Point2D {
+            x: x.into(),
+            y: y.into(),
+        },
     )(input)
 }
 
@@ -304,19 +213,22 @@ mod tests {
     fn full_dataset() {
         let input = std::fs::read_to_string("input.txt").expect("Unable to load input");
         let solution = LavaFlows::solve(&input).unwrap();
-        assert_eq!(solution, Solution::new("10495,13511".into(), "14259,14236".into()));
+        assert_eq!(
+            solution,
+            Solution::new("10495,13511".into(), "14259,14236".into())
+        );
     }
 
     // #[test]
     // fn example() {
     //     let input = "A is at 10606,13707
-// B is +17,-161 from A
-// C is -91,+60 from D
-// E is at 10379,13888
-// G is +0,-0 from H
-// SHOVEL is between F and C
-// F is at 9960,13817
-// D is between E and B";
+    // B is +17,-161 from A
+    // C is -91,+60 from D
+    // E is at 10379,13888
+    // G is +0,-0 from H
+    // SHOVEL is between F and C
+    // F is at 9960,13817
+    // D is between E and B";
     //     let solution = LavaFlows::solve(input).unwrap();
     //     assert_eq!(solution, Solution::new("10185,13797".into(), 0));
     // }
