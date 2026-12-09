@@ -8,6 +8,7 @@ use lava_flows::LavaFlows;
 use obscured_airfield::ObscuredAirfield;
 use perilous_pier::PerilousPier;
 use rhythmic_factory::RhythmicFactory;
+use word_pass::WordPass;
 // import_marker
 
 criterion_main! {
@@ -57,6 +58,12 @@ aoc_benches! {
         day_007,
         "../day-007-lava-flows/input.txt",
         LavaFlows,
+        "Combined"
+    ),
+    (
+        day_008,
+        "../day-008-word-pass/input.txt",
+        WordPass,
         "Combined"
     ),
     // bench_marker

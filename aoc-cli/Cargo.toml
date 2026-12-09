@@ -1,6 +1,6 @@
 [package]
 name = "aoc-cli"
-version = "0.7.0"
+version = "0.8.0"
 authors = ["Matt Chun-Lum <matt@questionable.engineering>"]
 edition = "2024"
 description = "A command line interface for executing Advent of Code solutions."
@@ -14,6 +14,7 @@ default = []
 lite = [
     "obscured-airfield/lite",
     "lava-flows/lite",
+    "word-pass/lite",
 ]
 
 [target.'cfg(target_env = "musl")'.dependencies]
@@ -33,3 +34,4 @@ perilous-pier = { path = "../day-004-perilous-pier" }
 rhythmic-factory = { path = "../day-005-rhythmic-factory" }
 obscured-airfield = { path = "../day-006-obscured-airfield" }
 lava-flows = { path = "../day-007-lava-flows" }
+word-pass = { path = "../day-008-word-pass" }

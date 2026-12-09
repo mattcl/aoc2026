@@ -8,6 +8,7 @@ use lava_flows::LavaFlows;
 use obscured_airfield::ObscuredAirfield;
 use perilous_pier::PerilousPier;
 use rhythmic_factory::RhythmicFactory;
+use word_pass::WordPass;
 // import_marker
 
 macro_rules! generate_cli {
@@ -39,5 +40,6 @@ generate_cli! {
     (RhythmicFactory, 5),
     (ObscuredAirfield, 6),
     (LavaFlows, 7),
+    (WordPass, 8),
     // command_marker
 }
